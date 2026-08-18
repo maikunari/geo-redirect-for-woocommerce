@@ -1,5 +1,5 @@
 /**
- * WooCommerce Geo-Redirect Popup Script
+ * Geo-Redirect for Dual Stores popup script
  *
  * @package WooCommerceGeoRedirect
  * @since 1.0.0
