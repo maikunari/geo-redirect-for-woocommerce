@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       WooCommerce Geo-Redirect for Dual Stores
+ * Plugin Name:       Geo-Redirect for Dual Stores
  * Plugin URI:        https://github.com/maikunari/geo-redirect-for-woocommerce
  * Description:       Automatically redirects visitors between regional WooCommerce stores (.ca and .com) based on their geographic location using WooCommerce's built-in geolocation features.
  * Version:           1.0.0
@@ -10,7 +10,7 @@
  * Author URI:        https://github.com/maikunari/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       wc-geo-redirect
+ * Text Domain:       geo-redirect-for-woocommerce
  * Domain Path:       /languages
  * WC requires at least: 6.0
  * WC tested up to:   9.0
@@ -197,7 +197,7 @@ class WC_Geo_Redirect {
     public function woocommerce_missing_notice() {
         ?>
         <div class="notice notice-error">
-            <p><?php esc_html_e('WooCommerce Geo-Redirect requires WooCommerce to be installed and activated.', 'wc-geo-redirect'); ?></p>
+            <p><?php esc_html_e('Geo-Redirect for Dual Stores requires WooCommerce to be installed and activated.', 'geo-redirect-for-woocommerce'); ?></p>
         </div>
         <?php
     }
@@ -214,8 +214,8 @@ class WC_Geo_Redirect {
                 <?php 
                 printf(
                     /* translators: %s: Settings URL */
-                    esc_html__('WooCommerce Geo-Redirect works best with geolocation enabled. %s', 'wc-geo-redirect'),
-                    '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">' . esc_html__('Enable it here', 'wc-geo-redirect') . '</a>'
+                    esc_html__('Geo-Redirect for Dual Stores works best with geolocation enabled. %s', 'geo-redirect-for-woocommerce'),
+                    '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">' . esc_html__('Enable it here', 'geo-redirect-for-woocommerce') . '</a>'
                 );
                 ?>
             </p>
@@ -620,26 +620,26 @@ class WC_Geo_Redirect {
             if ($country === 'US') {
                 $shouldSuggest = true;
                 $redirectUrl = 'https://' . $this->us_domain;
-                $message = get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'wc-geo-redirect'));
-                $storeName = __('US Store', 'wc-geo-redirect');
+                $message = get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'geo-redirect-for-woocommerce'));
+                $storeName = __('US Store', 'geo-redirect-for-woocommerce');
             } elseif ($country === 'CA') {
                 $shouldSuggest = true;
                 $redirectUrl = 'https://' . $this->ca_domain;
-                $message = get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'wc-geo-redirect'));
-                $storeName = __('Canadian Store', 'wc-geo-redirect');
+                $message = get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'geo-redirect-for-woocommerce'));
+                $storeName = __('Canadian Store', 'geo-redirect-for-woocommerce');
             }
         } else {
             // Normal operation - check if redirect is needed
             if ($country === 'US' && $current_host_clean === $ca_domain_clean) {
                 $shouldSuggest = true;
                 $redirectUrl = 'https://' . $this->us_domain;
-                $message = get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'wc-geo-redirect'));
-                $storeName = __('US Store', 'wc-geo-redirect');
+                $message = get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'geo-redirect-for-woocommerce'));
+                $storeName = __('US Store', 'geo-redirect-for-woocommerce');
             } elseif ($country === 'CA' && $current_host_clean === $us_domain_clean) {
                 $shouldSuggest = true;
                 $redirectUrl = 'https://' . $this->ca_domain;
-                $message = get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'wc-geo-redirect'));
-                $storeName = __('Canadian Store', 'wc-geo-redirect');
+                $message = get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'geo-redirect-for-woocommerce'));
+                $storeName = __('Canadian Store', 'geo-redirect-for-woocommerce');
             }
         }
 
@@ -697,9 +697,9 @@ class WC_Geo_Redirect {
                     }
 
                     mediaUploader = wp.media.frames.file_frame = wp.media({
-                        title: "' . esc_js(__('Choose Logo', 'wc-geo-redirect')) . '",
+                        title: "' . esc_js(__('Choose Logo', 'geo-redirect-for-woocommerce')) . '",
                         button: {
-                            text: "' . esc_js(__('Choose Logo', 'wc-geo-redirect')) . '"
+                            text: "' . esc_js(__('Choose Logo', 'geo-redirect-for-woocommerce')) . '"
                         },
                         multiple: false,
                         library: {
@@ -845,7 +845,7 @@ class WC_Geo_Redirect {
             <?php
             printf(
                 /* translators: %s: Country flag and name */
-                esc_html__('Shopping from %s', 'wc-geo-redirect'),
+                esc_html__('Shopping from %s', 'geo-redirect-for-woocommerce'),
                 $is_ca ? '🇨🇦 Canada' : '🇺🇸 USA'
             );
             ?> | 
@@ -853,7 +853,7 @@ class WC_Geo_Redirect {
                 <?php
                 printf(
                     /* translators: %s: Store name */
-                    esc_html__('Switch to %s Store', 'wc-geo-redirect'),
+                    esc_html__('Switch to %s Store', 'geo-redirect-for-woocommerce'),
                     $is_ca ? 'US' : 'Canadian'
                 );
                 ?>
@@ -893,8 +893,8 @@ class WC_Geo_Redirect {
     public function add_admin_menu() {
         add_submenu_page(
             'woocommerce',
-            __('Geo-Redirect Settings', 'wc-geo-redirect'),
-            __('Geo-Redirect', 'wc-geo-redirect'),
+            __('Geo-Redirect Settings', 'geo-redirect-for-woocommerce'),
+            __('Geo-Redirect', 'geo-redirect-for-woocommerce'),
             'manage_options',
             'wc-geo-redirect',
             array($this, 'render_admin_page')
@@ -963,7 +963,7 @@ class WC_Geo_Redirect {
             array(
                 'type' => 'string',
                 'sanitize_callback' => 'sanitize_textarea_field',
-                'default' => __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'wc-geo-redirect')
+                'default' => __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'geo-redirect-for-woocommerce')
             )
         );
 
@@ -973,7 +973,7 @@ class WC_Geo_Redirect {
             array(
                 'type' => 'string',
                 'sanitize_callback' => 'sanitize_textarea_field',
-                'default' => __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'wc-geo-redirect')
+                'default' => __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'geo-redirect-for-woocommerce')
             )
         );
 
@@ -1037,7 +1037,7 @@ class WC_Geo_Redirect {
                 add_settings_error(
                     'wc_geo_redirect_messages',
                     'wc_geo_redirect_same_domain',
-                    __('Warning: Canadian and US domains are the same. This may cause redirect loops.', 'wc-geo-redirect'),
+                    __('Warning: Canadian and US domains are the same. This may cause redirect loops.', 'geo-redirect-for-woocommerce'),
                     'warning'
                 );
             }
@@ -1070,7 +1070,7 @@ class WC_Geo_Redirect {
         
         // Check if settings were saved
         if (isset($_GET['settings-updated'])) {
-            add_settings_error('wc_geo_redirect_messages', 'wc_geo_redirect_message', __('Settings Saved', 'wc-geo-redirect'), 'updated');
+            add_settings_error('wc_geo_redirect_messages', 'wc_geo_redirect_message', __('Settings Saved', 'geo-redirect-for-woocommerce'), 'updated');
         }
         
         // Show error/update messages
@@ -1087,35 +1087,35 @@ class WC_Geo_Redirect {
                 <table class="form-table" role="presentation">
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_enabled"><?php esc_html_e('Enable Geo-Redirect', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_enabled"><?php esc_html_e('Enable Geo-Redirect', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
                             <input type="checkbox" id="wc_geo_redirect_enabled" name="wc_geo_redirect_enabled" value="1" <?php checked(get_option('wc_geo_redirect_enabled', true)); ?> />
-                            <p class="description"><?php esc_html_e('Enable or disable automatic geo-redirection.', 'wc-geo-redirect'); ?></p>
+                            <p class="description"><?php esc_html_e('Enable or disable automatic geo-redirection.', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <th scope="row">
-                            <?php esc_html_e('Redirect Mode', 'wc-geo-redirect'); ?>
+                            <?php esc_html_e('Redirect Mode', 'geo-redirect-for-woocommerce'); ?>
                         </th>
                         <td>
                             <?php $mode = get_option('wc_geo_redirect_mode', 'popup'); ?>
                             <fieldset>
                                 <label>
                                     <input type="radio" name="wc_geo_redirect_mode" value="popup" <?php checked($mode, 'popup'); ?> />
-                                    <span><?php esc_html_e('Popup Mode', 'wc-geo-redirect'); ?></span>
+                                    <span><?php esc_html_e('Popup Mode', 'geo-redirect-for-woocommerce'); ?></span>
                                 </label>
                                 <p class="description" style="margin-left: 24px; margin-top: 5px;">
-                                    <?php esc_html_e('Shows a suggestion popup to visitors (works with page caching)', 'wc-geo-redirect'); ?>
+                                    <?php esc_html_e('Shows a suggestion popup to visitors (works with page caching)', 'geo-redirect-for-woocommerce'); ?>
                                 </p>
                                 <br>
                                 <label>
                                     <input type="radio" name="wc_geo_redirect_mode" value="redirect" <?php checked($mode, 'redirect'); ?> />
-                                    <span><?php esc_html_e('Redirect Mode', 'wc-geo-redirect'); ?></span>
+                                    <span><?php esc_html_e('Redirect Mode', 'geo-redirect-for-woocommerce'); ?></span>
                                 </label>
                                 <p class="description" style="margin-left: 24px; margin-top: 5px;">
-                                    <?php esc_html_e('Automatically redirects visitors (may not work with page caching)', 'wc-geo-redirect'); ?>
+                                    <?php esc_html_e('Automatically redirects visitors (may not work with page caching)', 'geo-redirect-for-woocommerce'); ?>
                                 </p>
                             </fieldset>
                         </td>
@@ -1123,30 +1123,30 @@ class WC_Geo_Redirect {
                     
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_ca_domain"><?php esc_html_e('Canadian Domain', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_ca_domain"><?php esc_html_e('Canadian Domain', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
                             <input type="text" id="wc_geo_redirect_ca_domain" name="wc_geo_redirect_ca_domain" value="<?php echo esc_attr(get_option('wc_geo_redirect_ca_domain', 'yourstore.ca')); ?>" class="regular-text" />
-                            <p class="description"><?php esc_html_e('Enter your .ca domain (without https://)', 'wc-geo-redirect'); ?></p>
+                            <p class="description"><?php esc_html_e('Enter your .ca domain (without https://)', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
                     
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_us_domain"><?php esc_html_e('US Domain', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_us_domain"><?php esc_html_e('US Domain', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
                             <input type="text" id="wc_geo_redirect_us_domain" name="wc_geo_redirect_us_domain" value="<?php echo esc_attr(get_option('wc_geo_redirect_us_domain', 'yourstore.com')); ?>" class="regular-text" />
-                            <p class="description"><?php esc_html_e('Enter your .com domain (without https://)', 'wc-geo-redirect'); ?></p>
+                            <p class="description"><?php esc_html_e('Enter your .com domain (without https://)', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
                 </table>
 
-                <h2><?php esc_html_e('Popup Settings', 'wc-geo-redirect'); ?></h2>
+                <h2><?php esc_html_e('Popup Settings', 'geo-redirect-for-woocommerce'); ?></h2>
                 <table class="form-table" role="presentation">
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_popup_logo"><?php esc_html_e('Popup Logo', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_popup_logo"><?php esc_html_e('Popup Logo', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
                             <?php
@@ -1169,115 +1169,115 @@ class WC_Geo_Redirect {
                                 <img id="logo-preview" src="<?php echo esc_url($logo_url); ?>" style="max-width: 100px; max-height: 100px; display: <?php echo $logo_url ? 'block' : 'none'; ?>; margin-bottom: 10px; border: 1px solid #ddd; padding: 5px; background: #fff;" />
                             </div>
                             <input type="hidden" id="wc_geo_redirect_popup_logo" name="wc_geo_redirect_popup_logo" value="<?php echo esc_attr($logo_id); ?>" />
-                            <button type="button" class="button" id="upload_logo_button"><?php esc_html_e('Upload Logo', 'wc-geo-redirect'); ?></button>
-                            <button type="button" class="button" id="remove_logo_button" style="display: <?php echo $logo_id > 0 ? 'inline-block' : 'none'; ?>;"><?php esc_html_e('Remove Logo', 'wc-geo-redirect'); ?></button>
-                            <p class="description"><?php esc_html_e('Square logo (recommended 80x80px) to display in the popup header', 'wc-geo-redirect'); ?></p>
+                            <button type="button" class="button" id="upload_logo_button"><?php esc_html_e('Upload Logo', 'geo-redirect-for-woocommerce'); ?></button>
+                            <button type="button" class="button" id="remove_logo_button" style="display: <?php echo $logo_id > 0 ? 'inline-block' : 'none'; ?>;"><?php esc_html_e('Remove Logo', 'geo-redirect-for-woocommerce'); ?></button>
+                            <p class="description"><?php esc_html_e('Square logo (recommended 80x80px) to display in the popup header', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_popup_delay"><?php esc_html_e('Popup Delay', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_popup_delay"><?php esc_html_e('Popup Delay', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
                             <input type="number" id="wc_geo_redirect_popup_delay" name="wc_geo_redirect_popup_delay" value="<?php echo esc_attr(get_option('wc_geo_redirect_popup_delay', 2)); ?>" min="0" max="30" class="small-text" />
-                            <span><?php esc_html_e('seconds', 'wc-geo-redirect'); ?></span>
-                            <p class="description"><?php esc_html_e('How long to wait before showing the popup (0-30 seconds)', 'wc-geo-redirect'); ?></p>
+                            <span><?php esc_html_e('seconds', 'geo-redirect-for-woocommerce'); ?></span>
+                            <p class="description"><?php esc_html_e('How long to wait before showing the popup (0-30 seconds)', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_message_us"><?php esc_html_e('US Visitor Message', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_message_us"><?php esc_html_e('US Visitor Message', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
-                            <textarea id="wc_geo_redirect_message_us" name="wc_geo_redirect_message_us" rows="3" class="large-text"><?php echo esc_textarea(get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'wc-geo-redirect'))); ?></textarea>
-                            <p class="description"><?php esc_html_e('Message shown to US visitors on the Canadian site', 'wc-geo-redirect'); ?></p>
+                            <textarea id="wc_geo_redirect_message_us" name="wc_geo_redirect_message_us" rows="3" class="large-text"><?php echo esc_textarea(get_option('wc_geo_redirect_message_us', __('It looks like you\'re visiting from the United States. Would you like to switch to our US store for local currency and shipping?', 'geo-redirect-for-woocommerce'))); ?></textarea>
+                            <p class="description"><?php esc_html_e('Message shown to US visitors on the Canadian site', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
 
                     <tr>
                         <th scope="row">
-                            <label for="wc_geo_redirect_message_ca"><?php esc_html_e('Canadian Visitor Message', 'wc-geo-redirect'); ?></label>
+                            <label for="wc_geo_redirect_message_ca"><?php esc_html_e('Canadian Visitor Message', 'geo-redirect-for-woocommerce'); ?></label>
                         </th>
                         <td>
-                            <textarea id="wc_geo_redirect_message_ca" name="wc_geo_redirect_message_ca" rows="3" class="large-text"><?php echo esc_textarea(get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'wc-geo-redirect'))); ?></textarea>
-                            <p class="description"><?php esc_html_e('Message shown to Canadian visitors on the US site', 'wc-geo-redirect'); ?></p>
+                            <textarea id="wc_geo_redirect_message_ca" name="wc_geo_redirect_message_ca" rows="3" class="large-text"><?php echo esc_textarea(get_option('wc_geo_redirect_message_ca', __('It looks like you\'re visiting from Canada. Would you like to switch to our Canadian store for local currency and shipping?', 'geo-redirect-for-woocommerce'))); ?></textarea>
+                            <p class="description"><?php esc_html_e('Message shown to Canadian visitors on the US site', 'geo-redirect-for-woocommerce'); ?></p>
                         </td>
                     </tr>
                 </table>
                 
-                <?php submit_button(__('Save Settings', 'wc-geo-redirect')); ?>
+                <?php submit_button(__('Save Settings', 'geo-redirect-for-woocommerce')); ?>
             </form>
             
             <div class="card">
-                <h2><?php esc_html_e('Testing Your Configuration', 'wc-geo-redirect'); ?></h2>
-                <p><?php esc_html_e('To test the geo-redirect functionality:', 'wc-geo-redirect'); ?></p>
+                <h2><?php esc_html_e('Testing Your Configuration', 'geo-redirect-for-woocommerce'); ?></h2>
+                <p><?php esc_html_e('To test the geo-redirect functionality:', 'geo-redirect-for-woocommerce'); ?></p>
                 <ul style="list-style-type: disc; margin-left: 20px;">
-                    <li><?php esc_html_e('Use a VPN service to change your apparent location', 'wc-geo-redirect'); ?></li>
-                    <li><?php esc_html_e('Clear your browser cookies between tests', 'wc-geo-redirect'); ?></li>
-                    <li><?php esc_html_e('Use incognito/private browsing mode for testing', 'wc-geo-redirect'); ?></li>
-                    <li><?php esc_html_e('Check that WooCommerce geolocation is enabled in WooCommerce → Settings → General', 'wc-geo-redirect'); ?></li>
+                    <li><?php esc_html_e('Use a VPN service to change your apparent location', 'geo-redirect-for-woocommerce'); ?></li>
+                    <li><?php esc_html_e('Clear your browser cookies between tests', 'geo-redirect-for-woocommerce'); ?></li>
+                    <li><?php esc_html_e('Use incognito/private browsing mode for testing', 'geo-redirect-for-woocommerce'); ?></li>
+                    <li><?php esc_html_e('Check that WooCommerce geolocation is enabled in WooCommerce → Settings → General', 'geo-redirect-for-woocommerce'); ?></li>
                 </ul>
                 
-                <h3><?php esc_html_e('Current Status', 'wc-geo-redirect'); ?></h3>
+                <h3><?php esc_html_e('Current Status', 'geo-redirect-for-woocommerce'); ?></h3>
                 <p>
                     <?php
                     $geo_enabled = get_option('woocommerce_default_customer_address');
                     if (in_array($geo_enabled, array('geolocation', 'geolocation_ajax'), true)) {
-                        echo '<span style="color: green;">✓</span> ' . esc_html__('WooCommerce geolocation is enabled', 'wc-geo-redirect');
+                        echo '<span style="color: green;">✓</span> ' . esc_html__('WooCommerce geolocation is enabled', 'geo-redirect-for-woocommerce');
                     } else {
-                        echo '<span style="color: red;">✗</span> ' . esc_html__('WooCommerce geolocation is disabled', 'wc-geo-redirect');
+                        echo '<span style="color: red;">✗</span> ' . esc_html__('WooCommerce geolocation is disabled', 'geo-redirect-for-woocommerce');
                     }
                     ?>
                 </p>
 
-                <h3><?php esc_html_e('Current Configuration', 'wc-geo-redirect'); ?></h3>
+                <h3><?php esc_html_e('Current Configuration', 'geo-redirect-for-woocommerce'); ?></h3>
                 <table class="widefat">
                     <tr>
-                        <td><strong><?php esc_html_e('Plugin Status:', 'wc-geo-redirect'); ?></strong></td>
+                        <td><strong><?php esc_html_e('Plugin Status:', 'geo-redirect-for-woocommerce'); ?></strong></td>
                         <td><?php echo get_option('wc_geo_redirect_enabled', true) ? '<span style="color: green;">✓ Enabled</span>' : '<span style="color: red;">✗ Disabled</span>'; ?></td>
                     </tr>
                     <tr>
-                        <td><strong><?php esc_html_e('Mode:', 'wc-geo-redirect'); ?></strong></td>
+                        <td><strong><?php esc_html_e('Mode:', 'geo-redirect-for-woocommerce'); ?></strong></td>
                         <td><?php
                             $mode = get_option('wc_geo_redirect_mode', 'popup');
-                            echo $mode === 'popup' ? esc_html__('Popup Mode', 'wc-geo-redirect') : esc_html__('Redirect Mode', 'wc-geo-redirect');
+                            echo $mode === 'popup' ? esc_html__('Popup Mode', 'geo-redirect-for-woocommerce') : esc_html__('Redirect Mode', 'geo-redirect-for-woocommerce');
                         ?></td>
                     </tr>
                     <tr>
-                        <td><strong><?php esc_html_e('Canadian Domain:', 'wc-geo-redirect'); ?></strong></td>
+                        <td><strong><?php esc_html_e('Canadian Domain:', 'geo-redirect-for-woocommerce'); ?></strong></td>
                         <td><?php echo esc_html($this->ca_domain); ?></td>
                     </tr>
                     <tr>
-                        <td><strong><?php esc_html_e('US Domain:', 'wc-geo-redirect'); ?></strong></td>
+                        <td><strong><?php esc_html_e('US Domain:', 'geo-redirect-for-woocommerce'); ?></strong></td>
                         <td><?php echo esc_html($this->us_domain); ?></td>
                     </tr>
                     <tr>
-                        <td><strong><?php esc_html_e('Current Site:', 'wc-geo-redirect'); ?></strong></td>
+                        <td><strong><?php esc_html_e('Current Site:', 'geo-redirect-for-woocommerce'); ?></strong></td>
                         <td><?php echo esc_html($_SERVER['HTTP_HOST']); ?></td>
                     </tr>
                 </table>
 
                 <?php if (WP_DEBUG): ?>
-                <h3><?php esc_html_e('Debug Mode', 'wc-geo-redirect'); ?></h3>
-                <p><?php esc_html_e('Debug mode is enabled. You can test the plugin using:', 'wc-geo-redirect'); ?></p>
+                <h3><?php esc_html_e('Debug Mode', 'geo-redirect-for-woocommerce'); ?></h3>
+                <p><?php esc_html_e('Debug mode is enabled. You can test the plugin using:', 'geo-redirect-for-woocommerce'); ?></p>
 
                 <?php $mode = get_option('wc_geo_redirect_mode', 'popup'); ?>
                 <?php if ($mode === 'redirect'): ?>
-                    <h4><?php esc_html_e('Redirect Mode Testing:', 'wc-geo-redirect'); ?></h4>
+                    <h4><?php esc_html_e('Redirect Mode Testing:', 'geo-redirect-for-woocommerce'); ?></h4>
                     <ul style="list-style-type: disc; margin-left: 20px;">
-                        <li><code><?php echo esc_html(home_url('/?test_country=US')); ?></code> - <?php esc_html_e('Test as US visitor', 'wc-geo-redirect'); ?></li>
-                        <li><code><?php echo esc_html(home_url('/?test_country=CA')); ?></code> - <?php esc_html_e('Test as Canadian visitor', 'wc-geo-redirect'); ?></li>
+                        <li><code><?php echo esc_html(home_url('/?test_country=US')); ?></code> - <?php esc_html_e('Test as US visitor', 'geo-redirect-for-woocommerce'); ?></li>
+                        <li><code><?php echo esc_html(home_url('/?test_country=CA')); ?></code> - <?php esc_html_e('Test as Canadian visitor', 'geo-redirect-for-woocommerce'); ?></li>
                     </ul>
                 <?php else: ?>
-                    <h4><?php esc_html_e('Popup Mode Testing:', 'wc-geo-redirect'); ?></h4>
+                    <h4><?php esc_html_e('Popup Mode Testing:', 'geo-redirect-for-woocommerce'); ?></h4>
                     <ul style="list-style-type: disc; margin-left: 20px;">
-                        <li><code><?php echo esc_html(home_url('/?test_popup=1')); ?></code> - <?php esc_html_e('Force show popup (ignores cookies)', 'wc-geo-redirect'); ?></li>
-                        <li><code><?php echo esc_html(home_url('/?test_country=US')); ?></code> - <?php esc_html_e('Test as US visitor', 'wc-geo-redirect'); ?></li>
-                        <li><code><?php echo esc_html(home_url('/?test_country=CA')); ?></code> - <?php esc_html_e('Test as Canadian visitor', 'wc-geo-redirect'); ?></li>
+                        <li><code><?php echo esc_html(home_url('/?test_popup=1')); ?></code> - <?php esc_html_e('Force show popup (ignores cookies)', 'geo-redirect-for-woocommerce'); ?></li>
+                        <li><code><?php echo esc_html(home_url('/?test_country=US')); ?></code> - <?php esc_html_e('Test as US visitor', 'geo-redirect-for-woocommerce'); ?></li>
+                        <li><code><?php echo esc_html(home_url('/?test_country=CA')); ?></code> - <?php esc_html_e('Test as Canadian visitor', 'geo-redirect-for-woocommerce'); ?></li>
                     </ul>
-                    <p><?php esc_html_e('Open browser console to see debug logs.', 'wc-geo-redirect'); ?></p>
+                    <p><?php esc_html_e('Open browser console to see debug logs.', 'geo-redirect-for-woocommerce'); ?></p>
                 <?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -1293,7 +1293,7 @@ class WC_Geo_Redirect {
      * @return array
      */
     public function add_settings_link($links) {
-        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=wc-geo-redirect')) . '">' . __('Settings', 'wc-geo-redirect') . '</a>';
+        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=wc-geo-redirect')) . '">' . __('Settings', 'geo-redirect-for-woocommerce') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
