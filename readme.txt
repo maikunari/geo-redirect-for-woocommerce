@@ -1,292 +1,109 @@
-# WooCommerce Geo-Redirect for Dual Stores
+=== Geo-Redirect for Dual Stores ===
+Contributors: maikunari
+Tags: geolocation, redirect, canada, store switcher, regional
+Requires at least: 5.8
+Tested up to: 6.4
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+WC requires at least: 6.0
+WC tested up to: 9.0
 
-**Contributors:** maikunari  
-**Tags:** woocommerce, geolocation, redirect, multi-store, regional  
-**Requires at least:** WordPress 5.8  
-**Tested up to:** WordPress 6.4  
-**Requires PHP:** 7.4  
-**WC requires at least:** 6.0  
-**WC tested up to:** 9.0  
-**Stable tag:** 1.0.0  
-**License:** GPLv2 or later  
-**License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
+Redirect or suggest switching visitors between .ca and .com WooCommerce stores based on their location.
 
-Automatically redirect visitors between your regional WooCommerce stores (.ca and .com) based on their geographic location.
+== Description ==
 
-## Description
+Geo-Redirect for Dual Stores sends visitors to the matching regional store when you run a Canadian (.ca) store and a US (.com) store with the same URL paths.
 
-WooCommerce Geo-Redirect for Dual Stores is a lightweight plugin that automatically directs your customers to the appropriate regional store based on their location. Perfect for businesses operating separate stores for different countries with synchronized product catalogs.
+It uses WooCommerce geolocation, plus CDN country headers when they are present (Cloudflare, CloudFront, and common X-Country-Code / X-Geo-Country headers). US visitors on the .ca domain are sent toward the .com store; Canadian visitors on the .com domain are sent toward the .ca store. Other countries are left where they are. If location cannot be determined, nothing happens.
 
-### Key Features
+= Modes =
 
-* **Automatic Detection** - Uses WooCommerce's built-in geolocation to detect visitor location
-* **Smart Redirects** - Redirects US visitors to .com and Canadian visitors to .ca
-* **URL Preservation** - Maintains the exact same URL path when redirecting
-* **User Choice Respect** - Remembers when users manually switch stores (30-day cookie)
-* **SEO Friendly** - Excludes search engine bots from redirection
-* **Lightweight** - Minimal performance impact, leverages WooCommerce's existing geolocation
-* **No Popups** - Seamless redirection without annoying popups
-* **Manual Override** - Footer link allows users to switch stores manually
+* **Popup (default)** — After a short delay, a suggestion appears so the visitor can switch stores or stay. This mode is intended to work with page caching.
+* **Redirect** — Issues a 302 redirect to the same path on the other domain. Logged-in users, search-engine and social bots (user-agent match), admin/AJAX/cron/preview requests, and local development hosts are not redirected.
 
-### Use Cases
+= What the plugin actually does =
 
-* Running separate .ca and .com WooCommerce stores
-* Showing correct currency (CAD vs USD) automatically
-* Providing accurate local shipping rates
-* Improving customer experience with regional pricing
-* Managing inventory across multiple regional stores
+* Remembers a manual store choice in a cookie (`wc_geo_store_choice`) for 30 days
+* Adds a footer store switcher so visitors can change stores themselves
+* Preserves the current URL path when sending someone to the other domain
+* Lets you set the two domains, enable/disable the plugin, choose the mode, set popup delay, optional popup logo, and the US/CA popup messages
+* Settings live under WooCommerce → Geo-Redirect
+* Declares WooCommerce High-Performance Order Storage compatibility
 
-## Installation
+= Requirements =
 
-### Automatic Installation
+* WooCommerce 6.0 or higher, with Default customer location set to Geolocate or Geolocate (with page caching support)
+* Matching URL paths on both stores (for example `/product/blue-widget` must exist on both domains)
+* HTTPS on both domains
+* Only two stores are supported: one Canadian domain and one US domain
 
-1. Log in to your WordPress admin panel
-2. Navigate to **Plugins → Add New**
-3. Search for "WooCommerce Geo-Redirect"
-4. Click **Install Now** and then **Activate**
-5. Go to **WooCommerce → Geo-Redirect** to configure
+Domains can be stored in settings or defined in `wp-config.php` as `WC_GEO_CA_DOMAIN` and `WC_GEO_US_DOMAIN`.
 
-### Manual Installation
+This plugin only handles location-based switching. Carts, accounts, and orders stay separate on each store.
 
-1. Download the plugin zip file
-2. Log in to your WordPress admin panel
-3. Navigate to **Plugins → Add New → Upload Plugin**
-4. Choose the downloaded zip file
-5. Click **Install Now** and then **Activate**
-6. Go to **WooCommerce → Geo-Redirect** to configure
+== Installation ==
 
-### FTP Installation
+1. Upload the `geo-redirect-for-woocommerce` folder to `/wp-content/plugins/`
+2. Activate the plugin through the Plugins screen in WordPress
+3. In WooCommerce → Settings → General, set Default customer location to Geolocate or Geolocate (with page caching support)
+4. Go to WooCommerce → Geo-Redirect
+5. Enter the Canadian domain and the US domain (host only, no `https://`)
+6. Choose Popup or Redirect mode and save
 
-1. Download and unzip the plugin
-2. Upload the `wc-geo-redirect` folder to `/wp-content/plugins/`
-3. Activate the plugin through the **Plugins** menu in WordPress
-4. Go to **WooCommerce → Geo-Redirect** to configure
+== Frequently Asked Questions ==
 
-## Configuration
+= Does this work with page caching? =
 
-### Basic Setup
+Popup mode is designed for cached pages: location is checked with an AJAX request after the page loads. Redirect mode runs on `template_redirect` and may not work correctly with full-page caches.
 
-1. **Enable WooCommerce Geolocation**
-   - Navigate to **WooCommerce → Settings → General**
-   - Set "Default customer location" to **"Geolocate"** or **"Geolocate (with page caching support)"**
-   - This is required for the plugin to work
+= Will this affect SEO? =
 
-2. **Configure Domains**
-   - Go to **WooCommerce → Geo-Redirect**
-   - Enter your Canadian domain (e.g., `yourstore.ca`)
-   - Enter your US domain (e.g., `yourstore.com`)
-   - Check "Enable Geo-Redirect"
-   - Click **Save Settings**
+Redirects use HTTP 302. User agents that look like search engines or common crawlers are skipped. The plugin does not add hreflang tags.
 
-### Advanced Configuration (Optional)
+= Can visitors stay on the store they chose? =
 
-For better performance, you can define your domains in `wp-config.php`:
+Yes. The footer switcher and the popup both set a 30-day preference cookie. While that cookie is present, automatic suggestions and redirects stop.
 
-```php
-define('WC_GEO_CA_DOMAIN', 'yourstore.ca');
-define('WC_GEO_US_DOMAIN', 'yourstore.com');
-```
+= What if my product URLs differ between stores? =
 
-This avoids database queries on every page load.
+The plugin copies the current path onto the other domain. If that path does not exist there, the visitor will land on a 404.
 
-## Requirements
+= Does Cloudflare work? =
 
-* WordPress 5.8 or higher
-* WooCommerce 6.0 or higher
-* PHP 7.4 or higher
-* WooCommerce geolocation must be enabled
-* Both stores must have synchronized URLs (same paths on both domains)
-* SSL certificates on both domains (https)
+Yes. If `CF-IPCountry` (or another supported CDN country header) is present, that value is used first. Otherwise the plugin uses the WooCommerce geolocation cookie or `WC_Geolocation`.
 
-## How It Works
+= Can I add more than two countries? =
 
-1. **Visitor arrives** at either store
-2. **Plugin checks** visitor's location using WooCommerce geolocation
-3. **If mismatched** (e.g., US visitor on .ca site), redirects to appropriate store
-4. **URL preserved** - `/product/widget` on .ca redirects to `/product/widget` on .com
-5. **Cookie set** if user manually switches stores
-6. **Bots excluded** - Search engines can index both sites properly
+No. Only Canada and the United States are supported.
 
-## Testing
+= Why are logged-in users not redirected? =
 
-### How to Test Your Setup
+Redirect mode skips logged-in users so staff and customers already signed in are not sent to the other domain mid-session. Popup mode can still appear for logged-in visitors.
 
-1. **Use a VPN Service**
-   - Connect to a US server and visit your .ca site
-   - You should be redirected to the .com site
-   - Connect to a Canadian server and visit your .com site
-   - You should be redirected to the .ca site
+= Does this share carts or users between stores? =
 
-2. **Clear Cookies**
-   - Clear cookies between tests to reset preferences
-   - Or use incognito/private browsing mode
+No.
 
-3. **Test Manual Switching**
-   - Click the store switcher link in the footer
-   - Verify you stay on the chosen store for subsequent visits
+= Can I exclude individual pages? =
 
-4. **Verify Bot Exclusion**
-   - Use a browser extension to change User-Agent to Googlebot
-   - Confirm no redirection occurs
+Not in this version. Redirect mode skips admin, login, cron, REST, uploads, AJAX, previews, bots, logged-in users, and local hosts. Other front-end paths are eligible.
 
-## Frequently Asked Questions
+== Screenshots ==
 
-### Does this work with page caching?
+1. Settings screen under WooCommerce → Geo-Redirect (domains, mode, popup options).
+2. Store suggestion popup shown when a visitor appears to be on the other region's store.
+3. Footer store switcher for a manual change.
 
-Yes! The plugin is compatible with page caching when WooCommerce is set to "Geolocate (with page caching support)" mode.
+== Changelog ==
 
-### Will this affect my SEO?
-
-No. The plugin automatically excludes search engine bots from redirection, allowing them to properly index both sites. The plugin uses 302 (temporary) redirects to avoid SEO issues.
-
-### Can visitors still manually choose their store?
-
-Yes. A store switcher link appears in the footer, and the plugin remembers their choice for 30 days.
-
-### What if my URLs don't match between stores?
-
-This plugin requires synchronized URLs between stores. For example, `/product/blue-widget` must exist on both domains. If your URLs differ, this plugin won't work correctly.
-
-### Does this work with CloudFlare?
-
-Yes! The plugin can use CloudFlare's geo-location headers as a fallback if WooCommerce geolocation is unavailable.
-
-### Can I redirect to more than 2 stores?
-
-Currently, this plugin only supports two stores (.ca and .com). For multiple regions, you would need to modify the plugin code.
-
-### What happens if geolocation fails?
-
-If the plugin cannot determine the visitor's location, no redirection occurs. The visitor remains on their current site.
-
-### Can I exclude certain pages from redirection?
-
-Not in the current version. The plugin redirects all pages except admin, AJAX, and cron requests.
-
-### Does this share cart/user data between stores?
-
-No. This plugin only handles redirection. Each store maintains separate carts, user accounts, and orders.
-
-### Is this GDPR compliant?
-
-Yes. The plugin only uses geolocation data for redirection purposes and doesn't store any personal information beyond a preference cookie.
-
-## Troubleshooting
-
-### Redirects Not Working
-
-1. **Check Geolocation is Enabled**
-   - Go to **WooCommerce → Settings → General**
-   - Ensure "Default customer location" is set to a geolocation option
-
-2. **Verify Domains are Correct**
-   - Check your settings in **WooCommerce → Geo-Redirect**
-   - Ensure domains don't include `https://` or trailing slashes
-
-3. **Clear Cookies**
-   - The plugin remembers manual choices
-   - Clear cookies to test automatic redirection
-
-4. **Check MaxMind Database**
-   - WooCommerce geolocation requires MaxMind GeoIP database
-   - Go to **WooCommerce → Settings → Integration**
-   - Ensure MaxMind license key is configured
-
-### Redirect Loops
-
-If you experience redirect loops:
-1. Clear all cookies
-2. Ensure only ONE instance of the plugin is active
-3. Check that domains are configured correctly
-4. Verify no other redirect plugins are conflicting
-
-### Bots Being Redirected
-
-If search engines are being redirected:
-1. Check your server isn't modifying User-Agent headers
-2. Ensure you're running the latest version of the plugin
-3. Contact support with your User-Agent string
-
-## Support
-
-For support, please visit [your-support-url] or email support@yourcompany.com
-
-## Privacy Policy
-
-This plugin:
-* Uses WooCommerce's built-in geolocation features
-* Sets one cookie to remember user store preference
-* Does not store any personal data in the database
-* Does not send data to external services
-
-## Changelog
-
-### 1.0.0 - 2024-01-15
+= 1.0.0 =
 * Initial release
-* Automatic geo-redirection
-* Manual store switcher
-* Bot exclusion
-* Cookie-based preference memory
-* Admin settings page
-* WooCommerce HPOS compatibility
-
-## Upgrade Notice
-
-### 1.0.0
-Initial release of WooCommerce Geo-Redirect for Dual Stores.
-
-## Developer Information
-
-### Hooks and Filters
-
-The plugin provides several hooks for developers:
-
-```php
-// Modify redirect behavior
-add_filter('wc_geo_redirect_should_redirect', function($should_redirect, $country, $current_domain) {
-    // Your custom logic
-    return $should_redirect;
-}, 10, 3);
-
-// Modify target domain
-add_filter('wc_geo_redirect_target_domain', function($domain, $country) {
-    // Your custom logic
-    return $domain;
-}, 10, 2);
-
-// After redirect occurs
-do_action('wc_geo_redirect_after_redirect', $target_domain, $country);
-```
-
-### Constants
-
-You can define these constants in `wp-config.php`:
-
-* `WC_GEO_CA_DOMAIN` - Canadian domain
-* `WC_GEO_US_DOMAIN` - US domain
-* `WC_GEO_REDIRECT_COOKIE_DAYS` - Cookie duration (default: 30)
-
-### Contributing
-
-We welcome contributions! Please visit our GitHub repository at [your-github-url].
-
-## Credits
-
-Developed by maikunari  
-Special thanks to the WooCommerce team for their geolocation functionality.
-
-## License
-
-This plugin is licensed under the GPL v2 or later.
-
-```
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-GNU General Public License for more details.
-```
+* Popup and automatic redirect modes for .ca / .com stores
+* Country detection via CDN headers, WooCommerce geolocation cookie, and WC_Geolocation
+* 30-day manual store-choice cookie
+* Footer store switcher
+* Bot exclusion and loop-prevention query flag
+* Admin settings, optional popup logo, and custom popup messages
+* WooCommerce HPOS compatibility declaration
