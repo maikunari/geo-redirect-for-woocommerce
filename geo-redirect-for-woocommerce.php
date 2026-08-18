@@ -11,7 +11,6 @@
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       geo-redirect-for-woocommerce
- * Domain Path:       /languages
  * WC requires at least: 6.0
  * WC tested up to:   9.0
  * 
@@ -676,7 +675,7 @@ class WC_Geo_Redirect {
      */
     public function admin_enqueue_scripts($hook) {
         // Only enqueue on our settings page
-        if ('woocommerce_page_wc-geo-redirect' !== $hook) {
+        if ('woocommerce_page_geo-redirect-for-woocommerce' !== $hook) {
             return;
         }
 
@@ -896,7 +895,7 @@ class WC_Geo_Redirect {
             __('Geo-Redirect Settings', 'geo-redirect-for-woocommerce'),
             __('Geo-Redirect', 'geo-redirect-for-woocommerce'),
             'manage_options',
-            'wc-geo-redirect',
+            'geo-redirect-for-woocommerce',
             array($this, 'render_admin_page')
         );
     }
@@ -1293,7 +1292,7 @@ class WC_Geo_Redirect {
      * @return array
      */
     public function add_settings_link($links) {
-        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=wc-geo-redirect')) . '">' . __('Settings', 'geo-redirect-for-woocommerce') . '</a>';
+        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=geo-redirect-for-woocommerce')) . '">' . __('Settings', 'geo-redirect-for-woocommerce') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
