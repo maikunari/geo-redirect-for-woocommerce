@@ -1,27 +1,28 @@
 <?php
 /**
- * Plugin Name:       Geo-Redirect for Dual Stores
+ * Plugin Name:       Geo-Redirect for WooCommerce
  * Plugin URI:        https://github.com/maikunari/geo-redirect-for-woocommerce
  * Description:       Automatically redirects visitors between regional WooCommerce stores (.ca and .com) based on their geographic location using WooCommerce's built-in geolocation features.
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
+ * Requires Plugins:  woocommerce
  * Author:            Mike Sewell
  * Author URI:        https://github.com/maikunari/
- * License:           GPL v2 or later
- * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           GPLv3 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       geo-redirect-for-woocommerce
  * WC requires at least: 6.0
- * WC tested up to:   9.0
- * 
- * @package WooCommerceGeoRedirect
+ * WC tested up to:   11.0
+ *
+ * @package GeoRedirectForWooCommerce
  */
 
 // Prevent direct access
 defined('ABSPATH') || exit;
 
 // Define plugin constants
-define('WC_GEO_REDIRECT_VERSION', '1.0.1');
+define('WC_GEO_REDIRECT_VERSION', '1.0.0');
 define('WC_GEO_REDIRECT_PLUGIN_FILE', __FILE__);
 define('WC_GEO_REDIRECT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WC_GEO_REDIRECT_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -152,6 +153,18 @@ class WC_Geo_Redirect {
     }
     
     /**
+     * Log a debug message when WP_DEBUG logging is enabled
+     *
+     * @since 1.0.0
+     * @param string $message Message to log
+     */
+    private function debug_log($message) {
+        if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
+            error_log('Geo-Redirect for WooCommerce: ' . $message); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug-only logging, gated behind WP_DEBUG_LOG.
+        }
+    }
+
+    /**
      * Add allowed redirect hosts
      *
      * @since 1.0.0
@@ -196,7 +209,7 @@ class WC_Geo_Redirect {
     public function woocommerce_missing_notice() {
         ?>
         <div class="notice notice-error">
-            <p><?php esc_html_e('Geo-Redirect for Dual Stores requires WooCommerce to be installed and activated.', 'geo-redirect-for-woocommerce'); ?></p>
+            <p><?php esc_html_e('Geo-Redirect for WooCommerce requires WooCommerce to be installed and activated.', 'geo-redirect-for-woocommerce'); ?></p>
         </div>
         <?php
     }
@@ -213,7 +226,7 @@ class WC_Geo_Redirect {
                 <?php 
                 printf(
                     /* translators: %s: Settings URL */
-                    esc_html__('Geo-Redirect for Dual Stores works best with geolocation enabled. %s', 'geo-redirect-for-woocommerce'),
+                    esc_html__('Geo-Redirect for WooCommerce works best with geolocation enabled. %s', 'geo-redirect-for-woocommerce'),
                     '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">' . esc_html__('Enable it here', 'geo-redirect-for-woocommerce') . '</a>'
                 );
                 ?>
@@ -234,7 +247,7 @@ class WC_Geo_Redirect {
         }
         
         // Get request URI once
-        $request_uri = $_SERVER['REQUEST_URI'] ?? '';
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
 
         // Skip wp-admin, wp-login.php, and system files
         $skip_paths = array('/wp-admin', '/wp-login.php', '/wp-cron.php', '/xmlrpc.php', '/wp-json', '/wp-includes', '/wp-content/uploads');
@@ -250,7 +263,7 @@ class WC_Geo_Redirect {
         }
         
         // Skip if already redirected (prevent loops)
-        if (isset($_GET['geo_redirected'])) {
+        if (isset($_GET['geo_redirected'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- loop-guard flag, presence check only.
             return;
         }
         
@@ -286,7 +299,7 @@ class WC_Geo_Redirect {
         }
         
         // Determine if redirect is needed
-        $current_host = sanitize_text_field($_SERVER['HTTP_HOST'] ?? '');
+        $current_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
         $redirect_to = null;
         
         // Extract just the domain part (without paths) for comparison
@@ -300,15 +313,13 @@ class WC_Geo_Redirect {
         $us_domain_clean = $us_domain_parts[0];
 
         // Debug logging
-        if (WP_DEBUG && WP_DEBUG_LOG) {
-            error_log('WC Geo Redirect Debug: Current host = ' . $current_host);
-            error_log('WC Geo Redirect Debug: CA domain = ' . $this->ca_domain);
-            error_log('WC Geo Redirect Debug: US domain = ' . $this->us_domain);
-            error_log('WC Geo Redirect Debug: Country = ' . $country);
-            error_log('WC Geo Redirect Debug: Current host clean = ' . $current_host_clean);
-            error_log('WC Geo Redirect Debug: CA domain clean = ' . $ca_domain_clean);
-            error_log('WC Geo Redirect Debug: US domain clean = ' . $us_domain_clean);
-        }
+        $this->debug_log(sprintf(
+            'host=%s country=%s ca=%s us=%s',
+            $current_host_clean,
+            $country,
+            $ca_domain_clean,
+            $us_domain_clean
+        ));
 
         // Determine which site we're on and where to redirect
         $redirect_to = null;
@@ -316,16 +327,12 @@ class WC_Geo_Redirect {
         // If we're on the CA domain and visitor is from US
         if ($country === 'US' && $current_host_clean === $ca_domain_clean) {
             $redirect_to = $this->us_domain;
-            if (WP_DEBUG && WP_DEBUG_LOG) {
-                error_log('WC Geo Redirect: US visitor on CA site, redirecting to: ' . $redirect_to);
-            }
+            $this->debug_log('US visitor on CA site, redirecting to: ' . $redirect_to);
         }
         // If we're on the US domain and visitor is from CA
         elseif ($country === 'CA' && $current_host_clean === $us_domain_clean) {
             $redirect_to = $this->ca_domain;
-            if (WP_DEBUG && WP_DEBUG_LOG) {
-                error_log('WC Geo Redirect: CA visitor on US site, redirecting to: ' . $redirect_to);
-            }
+            $this->debug_log('CA visitor on US site, redirecting to: ' . $redirect_to);
         }
 
         // Only redirect if we have a valid target
@@ -343,9 +350,7 @@ class WC_Geo_Redirect {
     private function perform_redirect($domain) {
         // Don't redirect to default placeholder domains
         if ($domain === 'yourstore.com' || $domain === 'yourstore.ca' || empty($domain)) {
-            if (WP_DEBUG && WP_DEBUG_LOG) {
-                error_log('WC Geo Redirect: Skipping redirect - domain not configured: ' . $domain);
-            }
+            $this->debug_log('Skipping redirect - domain not configured: ' . $domain);
             return;
         }
 
@@ -363,7 +368,7 @@ class WC_Geo_Redirect {
         }
 
         // Build redirect URL
-        $request_uri = $_SERVER['REQUEST_URI'] ?? '/';
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
 
         // Parse the URL to properly add geo_redirected parameter
         $parsed_url = parse_url($request_uri);
@@ -384,9 +389,7 @@ class WC_Geo_Redirect {
         }
 
         // Log redirect for debugging
-        if (WP_DEBUG && WP_DEBUG_LOG) {
-            error_log('WC Geo Redirect: Redirecting from ' . $_SERVER['HTTP_HOST'] . $request_uri . ' to ' . $redirect_url);
-        }
+        $this->debug_log('Redirecting ' . $request_uri . ' to ' . $redirect_url);
 
         // Use wp_redirect for cross-domain redirects (not wp_safe_redirect which blocks external domains)
         wp_redirect($redirect_url, 302);
@@ -401,7 +404,7 @@ class WC_Geo_Redirect {
      */
     private function is_local_development() {
         $local_domains = array('localhost', '.local', '.test', '.dev', '127.0.0.1', '::1');
-        $current_host = $_SERVER['HTTP_HOST'] ?? '';
+        $current_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
         
         foreach ($local_domains as $local) {
             if (strpos($current_host, $local) !== false) {
@@ -431,41 +434,12 @@ class WC_Geo_Redirect {
      * @since 1.0.0
      */
     public function set_cache_headers() {
-        if (wp_doing_ajax() && isset($_POST['action']) && $_POST['action'] === 'wc_geo_check_location') {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- runs before nonce verification to mark the AJAX response uncacheable; no state is changed.
+        if (wp_doing_ajax() && isset($_POST['action']) && 'wc_geo_check_location' === sanitize_text_field(wp_unslash($_POST['action']))) {
             header('Cache-Control: no-cache, no-store, must-revalidate');
             header('Pragma: no-cache');
             header('Expires: 0');
         }
-    }
-
-    /**
-     * Get client IP address
-     *
-     * @since 1.0.0
-     * @return string
-     */
-    private function get_client_ip() {
-        // Check for CloudFlare
-        if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-            return $_SERVER['HTTP_CF_CONNECTING_IP'];
-        }
-
-        // Check for proxy headers
-        $headers = array(
-            'HTTP_X_REAL_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_CLIENT_IP',
-        );
-
-        foreach ($headers as $header) {
-            if (!empty($_SERVER[$header])) {
-                $ips = explode(',', $_SERVER[$header]);
-                return trim($ips[0]);
-            }
-        }
-
-        // Default to REMOTE_ADDR
-        return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
     }
 
     /**
@@ -475,51 +449,50 @@ class WC_Geo_Redirect {
      * @return string|null Country code or null if not found
      */
     private function get_visitor_country() {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- read-only country detection; no state is changed and the AJAX entry point verifies its own nonce.
         // Testing override (only in debug mode)
         if (WP_DEBUG && isset($_GET['test_country'])) {
-            return sanitize_text_field($_GET['test_country']);
+            return sanitize_text_field(wp_unslash($_GET['test_country']));
         }
 
         // Also check POST for AJAX requests
         if (WP_DEBUG && isset($_POST['test_country'])) {
-            return sanitize_text_field($_POST['test_country']);
+            return sanitize_text_field(wp_unslash($_POST['test_country']));
         }
 
-        // Check transient cache for IP-based country
-        $ip_address = $this->get_client_ip();
-        $cache_key = 'wc_geo_country_' . md5($ip_address);
-        $cached_country = get_transient($cache_key);
-
-        if ($cached_country !== false) {
-            return $cached_country;
-        }
-        
-        // Method 1: Check for CDN country headers (CloudFlare, etc)
+        // Method 1: CDN country headers (CloudFlare, etc). Per-request and free,
+        // so they are never written to the shared cache below.
         $cdn_headers = array(
             'HTTP_CF_IPCOUNTRY',        // CloudFlare
             'HTTP_CLOUDFRONT_VIEWER_COUNTRY', // AWS CloudFront
             'HTTP_X_COUNTRY_CODE',       // Various CDNs
             'HTTP_X_GEO_COUNTRY'         // Various CDNs
         );
-        
+
         foreach ($cdn_headers as $header) {
-            if (!empty($_SERVER[$header]) && $_SERVER[$header] !== 'XX') {
-                $country = sanitize_text_field($_SERVER[$header]);
-                // Cache for 1 hour
-                set_transient($cache_key, $country, HOUR_IN_SECONDS);
-                return $country;
+            $header_country = isset($_SERVER[$header]) ? sanitize_text_field(wp_unslash($_SERVER[$header])) : '';
+            if ('' !== $header_country && 'XX' !== $header_country) {
+                return $header_country;
             }
         }
 
         // Method 2: WooCommerce geolocation cookie
         if (isset($_COOKIE['woocommerce_geo_country'])) {
-            $country = sanitize_text_field($_COOKIE['woocommerce_geo_country']);
-            // Cache for 1 hour
-            set_transient($cache_key, $country, HOUR_IN_SECONDS);
-            return $country;
+            return sanitize_text_field(wp_unslash($_COOKIE['woocommerce_geo_country']));
+        }
+        // phpcs:enable
+
+        // Method 3: WooCommerce Geolocation API, cached per connecting address.
+        // Keyed on REMOTE_ADDR (not spoofable headers) so one visitor cannot
+        // poison the cached country of another.
+        $ip_address = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '127.0.0.1';
+        $cache_key = 'wc_geo_country_' . md5($ip_address);
+        $cached_country = get_transient($cache_key);
+
+        if ($cached_country !== false) {
+            return '' === $cached_country ? null : $cached_country;
         }
 
-        // Method 3: WooCommerce Geolocation API
         if (class_exists('WC_Geolocation')) {
             $geo = WC_Geolocation::geolocate_ip();
             if (!empty($geo['country'])) {
@@ -542,8 +515,8 @@ class WC_Geo_Redirect {
      */
     public function ajax_check_location() {
         // Check nonce for security
-        if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'wc_geo_redirect_ajax')) {
-            wp_die('Security check failed');
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'wc_geo_redirect_ajax')) {
+            wp_die(esc_html__('Security check failed', 'geo-redirect-for-woocommerce'));
         }
 
         // Check if plugin is enabled
@@ -554,9 +527,10 @@ class WC_Geo_Redirect {
             ));
         }
 
-        // Check for test mode first
-        $test_popup = isset($_POST['test_popup']) && $_POST['test_popup'] === '1';
-        $test_country = isset($_POST['test_country']) ? sanitize_text_field($_POST['test_country']) : '';
+        // Check for test mode first (debug installs only)
+        $debug_enabled = defined('WP_DEBUG') && WP_DEBUG;
+        $test_popup = $debug_enabled && isset($_POST['test_popup']) && '1' === sanitize_text_field(wp_unslash($_POST['test_popup']));
+        $test_country = $debug_enabled && isset($_POST['test_country']) ? sanitize_text_field(wp_unslash($_POST['test_country'])) : '';
 
         // Skip cookie check if in test mode
         if (!$test_popup && !$test_country && isset($_COOKIE[$this->cookie_name])) {
@@ -597,7 +571,7 @@ class WC_Geo_Redirect {
         }
 
         // Get current host
-        $current_host = sanitize_text_field($_SERVER['HTTP_HOST'] ?? '');
+        $current_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
         $current_host_clean = str_replace('www.', '', $current_host);
 
         // Extract domain parts from configured domains
@@ -650,8 +624,8 @@ class WC_Geo_Redirect {
             'storeName' => $storeName
         );
 
-        // Add debug info if in test mode
-        if ($test_popup || WP_DEBUG) {
+        // Add debug info on debug installs only
+        if ($debug_enabled) {
             $response['debug'] = array(
                 'test_popup' => $test_popup,
                 'test_country' => $test_country,
@@ -727,7 +701,18 @@ class WC_Geo_Redirect {
     }
 
     /**
-     * Enqueue scripts for popup mode
+     * Check whether both store domains are configured (not the placeholders)
+     *
+     * @since 1.0.0
+     * @return bool
+     */
+    private function domains_configured() {
+        return !in_array($this->ca_domain, array('', 'yourstore.ca'), true)
+            && !in_array($this->us_domain, array('', 'yourstore.com'), true);
+    }
+
+    /**
+     * Enqueue frontend scripts and styles
      *
      * @since 1.0.0
      */
@@ -737,24 +722,35 @@ class WC_Geo_Redirect {
             return;
         }
 
-        // Only enqueue if popup mode is enabled
-        $mode = get_option('wc_geo_redirect_mode', 'popup');
-        if ($mode !== 'popup') {
-            return;
-        }
-
         // Don't enqueue on admin pages
         if (is_admin()) {
             return;
         }
 
-        // Register and enqueue the CSS
+        // Shared stylesheet (popup + footer store switcher)
         wp_enqueue_style(
             'wc-geo-popup',
             WC_GEO_REDIRECT_PLUGIN_URL . 'assets/css/geo-popup.css',
             array(),
             WC_GEO_REDIRECT_VERSION
         );
+
+        // Footer store switcher behavior (both modes)
+        if ($this->domains_configured()) {
+            wp_register_script('wc-geo-switcher', '', array(), WC_GEO_REDIRECT_VERSION, true);
+            wp_enqueue_script('wc-geo-switcher');
+            wp_add_inline_script('wc-geo-switcher', sprintf(
+                "(function(){var link=document.getElementById('wc-geo-switch-link');if(!link){return;}link.addEventListener('click',function(e){e.preventDefault();var expires=new Date();expires.setTime(expires.getTime()+(%d*24*60*60*1000));document.cookie='%s=manual;path=/;expires='+expires.toUTCString()+';SameSite=Lax';window.location.href=window.location.protocol+'//'+link.getAttribute('data-domain')+window.location.pathname+window.location.search;});})();",
+                absint($this->cookie_duration),
+                esc_js($this->cookie_name)
+            ));
+        }
+
+        // Only enqueue the popup script in popup mode
+        $mode = get_option('wc_geo_redirect_mode', 'popup');
+        if ($mode !== 'popup') {
+            return;
+        }
 
         // Register and enqueue the script
         wp_enqueue_script(
@@ -790,7 +786,23 @@ class WC_Geo_Redirect {
             'popup_delay' => get_option('wc_geo_redirect_popup_delay', 2) * 1000, // Convert to milliseconds
             'debug_mode' => defined('WP_DEBUG') && WP_DEBUG,
             'logo_url' => $logo_url ? $logo_url : '',
-            'logo_id' => $logo_id // Add for debugging
+            'logo_id' => $logo_id, // Add for debugging
+            'i18n' => array(
+                'visit_store' => /* translators: %s: Store name */ __('Visit %s', 'geo-redirect-for-woocommerce'),
+                'stay_here' => __('Stay Here', 'geo-redirect-for-woocommerce'),
+                'close' => __('Close', 'geo-redirect-for-woocommerce'),
+                'logo_alt' => __('Store logo', 'geo-redirect-for-woocommerce'),
+                'benefits_us' => array(
+                    __('Prices in USD', 'geo-redirect-for-woocommerce'),
+                    __('US shipping rates', 'geo-redirect-for-woocommerce'),
+                    __('Faster delivery', 'geo-redirect-for-woocommerce'),
+                ),
+                'benefits_ca' => array(
+                    __('Prices in CAD', 'geo-redirect-for-woocommerce'),
+                    __('Canadian shipping rates', 'geo-redirect-for-woocommerce'),
+                    __('Local inventory', 'geo-redirect-for-woocommerce'),
+                ),
+            ),
         ));
     }
 
@@ -805,7 +817,7 @@ class WC_Geo_Redirect {
             return false;
         }
         
-        $user_agent = strtolower(sanitize_text_field($_SERVER['HTTP_USER_AGENT']));
+        $user_agent = strtolower(sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])));
         $bot_patterns = array(
             'bot', 'crawler', 'spider', 'crawling', 
             'google', 'bing', 'yandex', 'baidu',
@@ -832,22 +844,27 @@ class WC_Geo_Redirect {
         if (is_admin() || wp_doing_ajax()) {
             return;
         }
-        
-        $current_host = sanitize_text_field($_SERVER['HTTP_HOST'] ?? '');
+
+        // Don't show when disabled or before both domains are configured
+        if (!get_option('wc_geo_redirect_enabled', true) || !$this->domains_configured()) {
+            return;
+        }
+
+        $current_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
         $is_ca = false !== strpos($current_host, '.ca');
         $other_domain = $is_ca ? $this->us_domain : $this->ca_domain;
-        
+
         // Security nonce for JavaScript
         $nonce = wp_create_nonce('wc_geo_redirect_switch');
         ?>
-        <div id="wc-geo-store-switcher" style="text-align: center; padding: 10px; background: #f8f8f8; font-size: 14px; border-top: 1px solid #ddd;">
+        <div id="wc-geo-store-switcher">
             <?php
             printf(
                 /* translators: %s: Country flag and name */
                 esc_html__('Shopping from %s', 'geo-redirect-for-woocommerce'),
                 $is_ca ? '🇨🇦 Canada' : '🇺🇸 USA'
             );
-            ?> | 
+            ?> |
             <a href="#" id="wc-geo-switch-link" data-domain="<?php echo esc_attr($other_domain); ?>" data-nonce="<?php echo esc_attr($nonce); ?>">
                 <?php
                 printf(
@@ -858,29 +875,6 @@ class WC_Geo_Redirect {
                 ?>
             </a>
         </div>
-        
-        <script type="text/javascript">
-        (function() {
-            'use strict';
-            
-            document.getElementById('wc-geo-switch-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Set cookie to remember manual choice
-                var expires = new Date();
-                expires.setTime(expires.getTime() + (<?php echo absint($this->cookie_duration); ?> * 24 * 60 * 60 * 1000));
-                document.cookie = '<?php echo esc_js($this->cookie_name); ?>=manual;path=/;expires=' + expires.toUTCString() + ';SameSite=Lax';
-                
-                // Redirect to same page on other store
-                var domain = this.getAttribute('data-domain');
-                var protocol = window.location.protocol;
-                var pathname = window.location.pathname;
-                var search = window.location.search;
-                
-                window.location.href = protocol + '//' + domain + pathname + search;
-            });
-        })();
-        </script>
         <?php
     }
     
@@ -1023,8 +1017,9 @@ class WC_Geo_Redirect {
         $domain = sanitize_text_field($domain);
 
         // Check if both domains are the same after both are submitted
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Settings API sanitize callback; options.php has already verified the nonce.
         if (isset($_POST['wc_geo_redirect_ca_domain'])) {
-            $ca_domain = sanitize_text_field($_POST['wc_geo_redirect_ca_domain']);
+            $ca_domain = sanitize_text_field(wp_unslash($_POST['wc_geo_redirect_ca_domain']));
             $ca_domain = preg_replace('#^https?://#', '', $ca_domain);
             $ca_domain = rtrim($ca_domain, '/');
 
@@ -1068,7 +1063,7 @@ class WC_Geo_Redirect {
         }
         
         // Check if settings were saved
-        if (isset($_GET['settings-updated'])) {
+        if (isset($_GET['settings-updated'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by options.php redirect.
             add_settings_error('wc_geo_redirect_messages', 'wc_geo_redirect_message', __('Settings Saved', 'geo-redirect-for-woocommerce'), 'updated');
         }
         
@@ -1254,7 +1249,7 @@ class WC_Geo_Redirect {
                     </tr>
                     <tr>
                         <td><strong><?php esc_html_e('Current Site:', 'geo-redirect-for-woocommerce'); ?></strong></td>
-                        <td><?php echo esc_html($_SERVER['HTTP_HOST']); ?></td>
+                        <td><?php echo esc_html(isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : ''); ?></td>
                     </tr>
                 </table>
 

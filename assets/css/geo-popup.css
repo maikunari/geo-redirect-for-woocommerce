@@ -1,9 +1,18 @@
 /**
- * Geo-Redirect for Dual Stores popup styles
+ * Geo-Redirect for WooCommerce popup styles
  *
- * @package WooCommerceGeoRedirect
+ * @package GeoRedirectForWooCommerce
  * @since 1.0.0
  */
+
+/* Footer Store Switcher */
+#wc-geo-store-switcher {
+    text-align: center;
+    padding: 10px;
+    background: #f8f8f8;
+    font-size: 14px;
+    border-top: 1px solid #ddd;
+}
 
 /* Popup Container */
 .wc-geo-popup-container {

@@ -1,20 +1,18 @@
-=== Geo-Redirect for Dual Stores ===
+=== Geo-Redirect for WooCommerce ===
 Contributors: maikunari
-Tags: geolocation, redirect, canada, store switcher, regional
+Tags: woocommerce, geolocation, redirect, store switcher, country redirect
 Requires at least: 5.8
-Tested up to: 6.4
+Tested up to: 7.0
 Requires PHP: 7.4
 Stable tag: 1.0.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
-WC requires at least: 6.0
-WC tested up to: 9.0
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Redirect or suggest switching visitors between .ca and .com WooCommerce stores based on their location.
 
 == Description ==
 
-Geo-Redirect for Dual Stores sends visitors to the matching regional store when you run a Canadian (.ca) store and a US (.com) store with the same URL paths.
+Geo-Redirect for WooCommerce sends visitors to the matching regional store when you run a Canadian (.ca) store and a US (.com) store with the same URL paths.
 
 It uses WooCommerce geolocation, plus CDN country headers when they are present (Cloudflare, CloudFront, and common X-Country-Code / X-Geo-Country headers). US visitors on the .ca domain are sent toward the .com store; Canadian visitors on the .com domain are sent toward the .ca store. Other countries are left where they are. If location cannot be determined, nothing happens.
 
@@ -26,8 +24,8 @@ It uses WooCommerce geolocation, plus CDN country headers when they are present 
 = What the plugin actually does =
 
 * Remembers a manual store choice in a cookie (`wc_geo_store_choice`) for 30 days
-* Adds a footer store switcher so visitors can change stores themselves
-* Preserves the current URL path when sending someone to the other domain
+* Adds a footer store switcher so visitors can change stores themselves (shown once both domains are configured)
+* Preserves the current URL path when sending someone to the other domain (popup, redirect, and switcher)
 * Lets you set the two domains, enable/disable the plugin, choose the mode, set popup delay, optional popup logo, and the US/CA popup messages
 * Settings live under WooCommerce → Geo-Redirect
 * Declares WooCommerce High-Performance Order Storage compatibility

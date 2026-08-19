@@ -1,7 +1,7 @@
 /**
- * Geo-Redirect for Dual Stores popup script
+ * Geo-Redirect for WooCommerce popup script
  *
- * @package WooCommerceGeoRedirect
+ * @package GeoRedirectForWooCommerce
  * @since 1.0.0
  */
 
@@ -11,6 +11,26 @@
     // Check if we should run
     if (typeof wc_geo_redirect === 'undefined') {
         return;
+    }
+
+    var i18n = wc_geo_redirect.i18n || {};
+
+    /**
+     * Console logging, only when WP_DEBUG is on
+     */
+    function debugLog() {
+        if (wc_geo_redirect.debug_mode && window.console && window.console.log) {
+            window.console.log.apply(window.console, arguments);
+        }
+    }
+
+    /**
+     * Console error logging, only when WP_DEBUG is on
+     */
+    function debugError() {
+        if (wc_geo_redirect.debug_mode && window.console && window.console.error) {
+            window.console.error.apply(window.console, arguments);
+        }
     }
 
     /**
@@ -48,21 +68,18 @@
      * Create and show the popup
      */
     function showPopup(response) {
-        console.log('Showing popup with response:', response);
+        debugLog('Showing popup with response:', response);
 
         // Get country flag
         var flag = response.country === 'US' ? '🇺🇸' : '🇨🇦';
 
-        // Get benefits based on country
+        // Get localized benefits based on country
         var benefits = response.country === 'US' ?
-            ['Prices in USD', 'US shipping rates', 'Faster delivery'] :
-            ['Prices in CAD', 'Canadian shipping rates', 'Local inventory'];
+            (i18n.benefits_us || []) :
+            (i18n.benefits_ca || []);
 
-        // Create benefits HTML
-        var benefitsHtml = '';
-        benefits.forEach(function(benefit) {
-            benefitsHtml += '<li>' + benefit + '</li>';
-        });
+        // Localized "Visit X Store" label
+        var visitLabel = (i18n.visit_store || 'Visit %s').replace('%s', response.storeName);
 
         // Create overlay for mobile
         var overlayHtml = '';
@@ -70,45 +87,51 @@
             overlayHtml = '<div class="wc-geo-popup-overlay" id="wc-geo-popup-overlay"></div>';
         }
 
-        // Create logo HTML if available
-        var logoHtml = '';
-        if (wc_geo_redirect.logo_url && wc_geo_redirect.logo_url !== '') {
-            logoHtml = '<img src="' + wc_geo_redirect.logo_url + '" alt="Logo" class="wc-geo-popup-logo" />';
-            console.log('Logo URL:', wc_geo_redirect.logo_url);
-            console.log('Logo ID:', wc_geo_redirect.logo_id);
-        } else {
-            console.log('No logo URL available');
-            console.log('Logo ID:', wc_geo_redirect.logo_id);
-            console.log('Full wc_geo_redirect object:', wc_geo_redirect);
-        }
-
-        // Create popup HTML with proper structure for alignment
+        // Static skeleton only; all dynamic text is injected below via .text()/.attr()
         var popupHtml = overlayHtml +
             '<div class="wc-geo-popup-container" id="wc-geo-popup">' +
                 '<div class="wc-geo-popup-header">' +
                     '<div class="wc-geo-popup-header-content">' +
-                        logoHtml +
-                        '<span class="wc-geo-popup-flag">' + flag + '</span>' +
-                        '<h3 class="wc-geo-popup-title">Visit ' + response.storeName + '</h3>' +
+                        '<span class="wc-geo-popup-flag"></span>' +
+                        '<h3 class="wc-geo-popup-title"></h3>' +
                     '</div>' +
-                    '<button class="wc-geo-popup-close" id="wc-geo-popup-close" aria-label="Close"></button>' +
+                    '<button class="wc-geo-popup-close" id="wc-geo-popup-close"></button>' +
                 '</div>' +
                 '<div class="wc-geo-popup-content">' +
-                    '<p class="wc-geo-popup-message">' + response.message + '</p>' +
-                    '<ul class="wc-geo-popup-benefits">' + benefitsHtml + '</ul>' +
+                    '<p class="wc-geo-popup-message"></p>' +
+                    '<ul class="wc-geo-popup-benefits"></ul>' +
                     '<div class="wc-geo-popup-buttons">' +
-                        '<button class="wc-geo-popup-button wc-geo-popup-button-primary" id="wc-geo-popup-accept">' +
-                            'Visit ' + response.storeName +
-                        '</button>' +
-                        '<button class="wc-geo-popup-button wc-geo-popup-button-secondary" id="wc-geo-popup-decline">' +
-                            'Stay Here' +
-                        '</button>' +
+                        '<button class="wc-geo-popup-button wc-geo-popup-button-primary" id="wc-geo-popup-accept"></button>' +
+                        '<button class="wc-geo-popup-button wc-geo-popup-button-secondary" id="wc-geo-popup-decline"></button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
 
         // Add popup to body
         $('body').append(popupHtml);
+
+        var $popup = $('#wc-geo-popup');
+
+        // Optional logo
+        if (wc_geo_redirect.logo_url && wc_geo_redirect.logo_url !== '') {
+            $('<img>', {
+                src: wc_geo_redirect.logo_url,
+                alt: i18n.logo_alt || '',
+                'class': 'wc-geo-popup-logo'
+            }).prependTo($popup.find('.wc-geo-popup-header-content'));
+        }
+
+        // Fill in dynamic content as text nodes
+        $popup.find('.wc-geo-popup-flag').text(flag);
+        $popup.find('.wc-geo-popup-title').text(visitLabel);
+        $popup.find('.wc-geo-popup-close').attr('aria-label', i18n.close || 'Close');
+        $popup.find('.wc-geo-popup-message').text(response.message);
+        var $benefits = $popup.find('.wc-geo-popup-benefits');
+        benefits.forEach(function(benefit) {
+            $('<li>').text(benefit).appendTo($benefits);
+        });
+        $popup.find('#wc-geo-popup-accept').text(visitLabel);
+        $popup.find('#wc-geo-popup-decline').text(i18n.stay_here || 'Stay Here');
 
         // Unbind any existing handlers first
         $(document).off('click', '#wc-geo-popup-accept');
@@ -118,16 +141,16 @@
         $(document).on('click', '#wc-geo-popup-accept', function(e) {
             e.preventDefault();
 
-            console.log('Accept button clicked, redirecting to:', response.redirectUrl);
+            debugLog('Accept button clicked, redirecting to:', response.redirectUrl);
 
             // Set cookie to remember choice
             setCookie(wc_geo_redirect.cookie_name, 'accepted', wc_geo_redirect.cookie_days);
 
-            // Redirect to the suggested store
+            // Redirect to the same page on the suggested store
             if (response.redirectUrl) {
-                window.location.href = response.redirectUrl;
+                window.location.href = response.redirectUrl + window.location.pathname + window.location.search;
             } else {
-                console.error('No redirect URL provided');
+                debugError('No redirect URL provided');
             }
         });
 
@@ -135,7 +158,7 @@
         $(document).on('click', '#wc-geo-popup-decline, #wc-geo-popup-close, #wc-geo-popup-overlay', function(e) {
             e.preventDefault();
 
-            console.log('Decline/close button clicked');
+            debugLog('Decline/close button clicked');
 
             // Set cookie to remember choice
             setCookie(wc_geo_redirect.cookie_name, 'declined', wc_geo_redirect.cookie_days);
@@ -170,7 +193,7 @@
      * Main function to check location and show popup if needed
      */
     function checkLocationAndSuggest() {
-        // Check for test mode in URL
+        // Check for test mode in URL (server honors these on WP_DEBUG installs only)
         var urlParams = new URLSearchParams(window.location.search);
         var testMode = urlParams.get('test_popup') === '1';
         var testCountry = urlParams.get('test_country');
@@ -180,20 +203,12 @@
             testMode = true;
         }
 
-        // Debug logging
-        if (wc_geo_redirect.debug_mode || testMode) {
-            console.log('WC Geo Redirect: Starting location check...');
-            console.log('Debug mode:', wc_geo_redirect.debug_mode);
-            console.log('Test mode:', testMode);
-            console.log('Test country:', testCountry);
-            console.log('Popup delay:', wc_geo_redirect.popup_delay + 'ms');
-        }
+        debugLog('Geo-Redirect: Starting location check...');
+        debugLog('Test mode:', testMode, 'Test country:', testCountry, 'Popup delay:', wc_geo_redirect.popup_delay + 'ms');
 
         // Check if user has already made a choice (skip in test mode)
         if (!testMode && getCookie(wc_geo_redirect.cookie_name)) {
-            if (wc_geo_redirect.debug_mode) {
-                console.log('WC Geo Redirect: User has already made a choice, skipping check');
-            }
+            debugLog('Geo-Redirect: User has already made a choice, skipping check');
             return;
         }
 
@@ -219,26 +234,16 @@
             type: 'POST',
             data: ajaxData,
             success: function(response) {
-                if (wc_geo_redirect.debug_mode || testMode) {
-                    console.log('WC Geo Redirect Response:', response);
-                }
+                debugLog('Geo-Redirect response:', response);
 
                 if (response.shouldSuggest) {
                     showPopup(response);
                 } else {
-                    if (wc_geo_redirect.debug_mode || testMode) {
-                        console.log('No redirect suggestion needed');
-                        if (response.reason) {
-                            console.log('Reason:', response.reason);
-                        }
-                    }
+                    debugLog('No redirect suggestion needed', response.reason ? 'Reason: ' + response.reason : '');
                 }
             },
             error: function(xhr, status, error) {
-                console.error('WC Geo Redirect Error:', error);
-                if (wc_geo_redirect.debug_mode) {
-                    console.error('Full error:', xhr.responseText);
-                }
+                debugError('Geo-Redirect error:', error, xhr.responseText);
             }
         });
     }

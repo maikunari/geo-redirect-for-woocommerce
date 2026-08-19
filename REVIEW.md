@@ -1,5 +1,18 @@
 # Review: wordpress.org submission prep (branch `arjuna/geo-redirect-rewrite-readme-fix-name-and`)
 
+> **Resolution (2026-08-19):** All findings below were addressed in a follow-up commit per the
+> owner's decisions: license standardized on GPLv3 (headers now match the bundled GPLv3
+> license.txt); plugin renamed to "Geo-Redirect for WooCommerce" so name, slug, and text domain
+> align; `Tested up to: 7.0` / `WC tested up to: 11.0` set from the live wp.org APIs (WP 7.0.4 /
+> WooCommerce 11.0.1 are current — note: the headers still need real testing on those versions
+> before submission); popup mode now preserves the URL path; all Plugin Check
+> superglobal/nonce errors fixed; and every SHOULD-FIX item resolved (version constant,
+> `Requires Plugins` header, gated footer switcher, WP_DEBUG-gated test params, debug-gated
+> logging, localized JS strings, text-node injection, `.distignore`, cache keyed on
+> REMOTE_ADDR, inline script moved to `wp_add_inline_script`). Still outstanding for the human:
+> real-world testing on current WP/WC, and creating the banner/icon/screenshot art for the SVN
+> assets directory. The findings below are kept as the historical record of the pre-fix state.
+
 Scope: the 3 commits `d40cc11`, `10eb625`, `e1e2434` vs `main`, reviewed by three independent
 lenses (correctness, spec-adherence, security/guidelines); every finding below was re-verified
 against the actual code before inclusion.

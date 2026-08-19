@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a WordPress/WooCommerce plugin called "Geo-Redirect for WooCommerce " that automatically redirects visitors between regional WooCommerce stores (.ca and .com) based on their geographic location.
+This is a WordPress/WooCommerce plugin called "Geo-Redirect for WooCommerce" that automatically redirects visitors between regional WooCommerce stores (.ca and .com) based on their geographic location.
 
 ## Common Development Commands
 
@@ -24,9 +24,9 @@ This is a WordPress/WooCommerce plugin called "Geo-Redirect for WooCommerce " th
 The plugin follows WordPress plugin architecture with a single main file `geo-redirect-for-woocommerce.php` containing:
 
 - **WC_Geo_Redirect Class**: Singleton pattern implementation handling all plugin functionality
-  - `maybe_redirect()` (line 192): Core redirect logic that checks visitor location and performs redirects
-  - `get_visitor_country()` (line 321): Multi-method country detection (CDN headers, WooCommerce geolocation, cookies)
-  - `render_store_switcher()` (line 390): Frontend UI for manual store switching
+  - `maybe_redirect()`: Core redirect logic that checks visitor location and performs redirects
+  - `get_visitor_country()`: Multi-method country detection (CDN headers, WooCommerce geolocation, cookies)
+  - `render_store_switcher()`: Frontend UI for manual store switching
   - Admin settings management via WordPress Settings API
 
 ### Key Implementation Details
@@ -46,16 +46,9 @@ The plugin follows WordPress plugin architecture with a single main file `geo-re
 
 ### Critical Functions
 
-- `is_bot()` (line 363): Prevents search engine redirect loops
-- `perform_redirect()` (line 273): Validates and executes safe redirects with loop prevention
-- `check_dependencies()` (line 140): Ensures WooCommerce is active and geolocation enabled
-
-## Plugin Hooks and Filters
-
-Available for customization:
-- `wc_geo_redirect_should_redirect` - Control redirect logic
-- `wc_geo_redirect_target_domain` - Modify target domain
-- `wc_geo_redirect_after_redirect` - Post-redirect actions
+- `is_bot()`: Prevents search engine redirect loops
+- `perform_redirect()`: Validates and executes safe redirects with loop prevention
+- `check_dependencies()`: Ensures WooCommerce is active and geolocation enabled
 
 ## Requirements
 
