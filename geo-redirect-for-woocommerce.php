@@ -7,8 +7,8 @@
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
- * Author:            Mike Sewell
- * Author URI:        https://github.com/maikunari/
+ * Author:            Sonic Pixel
+ * Author URI:        https://sonicpixel.io
  * License:           GPLv3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       geo-redirect-for-woocommerce
